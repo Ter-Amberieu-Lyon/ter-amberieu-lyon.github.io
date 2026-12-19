@@ -1,0 +1,5 @@
+{
+  "depart": { "nom": "Ambérieu-en-Bugey", "uic": "87743716" },
+  "arrivee": { "nom": "Lyon Part-Dieu", "uic": "87723197" },
+  "heure_bascule": "12:00"
+}

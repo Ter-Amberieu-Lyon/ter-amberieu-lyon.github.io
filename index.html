@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Prochains trains</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--card:#1b1e25;--fg:#eceef2;--mut:#9aa1ad;--acc:#2f5fd0;--late:#f0a640;--ko:#ff6b6f;--ok:#4cc97a;--line:#2d313a;
+  --g:max(12px,env(safe-area-inset-left));--d:max(12px,env(safe-area-inset-right))}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+/* La page ne défile jamais : en-tête et barre du bas encadrent la seule zone défilante. */
+body{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;display:flex;flex-direction:column;color:var(--fg);font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header,#bas{flex:none;background:var(--bg);touch-action:none;z-index:1}
+header{padding:calc(4px + env(safe-area-inset-top)) var(--d) 12px var(--g)}
+#bas{padding:8px var(--d) max(10px,env(safe-area-inset-bottom)) var(--g);border-top:1px solid var(--line)}
+header>*,#bas>*,#contenu{max-width:596px;margin-left:auto;margin-right:auto}
+#titre{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
+h1{font-size:1.1rem;margin:0}
+/* « Vérifié à … ↻ » : discret, mais 44 px de haut et utilisable à la souris, au clavier et avec VoiceOver */
+#recharger{display:flex;align-items:center;gap:7px;min-height:44px;margin-right:-8px;padding:0 8px;border:0;background:none;color:var(--mut);font-size:.85rem;white-space:nowrap}
+#recharger svg{color:#9dbbff}
+#recharger.tourne svg{animation:tour .8s linear infinite}
+.reessayer{min-height:44px;padding:6px 18px;font-weight:600}
+.reessayer:disabled{opacity:.6}
+button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Trajet : départ au-dessus, arrivée en dessous ; toucher la carte inverse le sens */
+#trajet{display:grid;grid-template-columns:12px 1fr 44px;gap:0 12px;align-items:center;width:100%;padding:10px 12px 10px 16px;border-radius:14px;text-align:left}
+#trajet:active{background:#232731}
+#points{align-self:stretch;margin:9px 0;position:relative}
+#points::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;border-left:2px dotted var(--mut)}
+#points i{position:absolute;left:0;width:12px;height:12px;border:2px solid #6f9bff;border-radius:50%;background:var(--card)}
+#points i:first-child{top:0}
+#points i:last-child{bottom:0;background:#6f9bff}
+#gares{min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#gares span{display:block;padding:3px 0}
+#inverse{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--acc);color:#fff;transition:transform .25s}
+#inverse.tourne{transform:rotate(180deg)}
+#etat{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ko);font-size:.85rem;margin-top:8px}
+#accueil .reessayer{display:block;margin:20px auto 0}
+#zone{position:relative;flex:1;min-height:0}
+#defile{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px var(--d) 12px var(--g)}
+#contenu.anime{transition:transform .2s}
+#tirage{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:.9rem;visibility:hidden}
+#tirage i{font-style:normal;font-size:1.2rem;transition:transform .2s}
+#tirage.pret i{transform:rotate(180deg)}
+#tirage.charge i{width:20px;height:20px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;font-size:0;animation:tour .8s linear infinite}
+@keyframes tour{to{transform:rotate(360deg)}}
+#accueil{text-align:center;padding:48px 12px;color:var(--ko)}
+#accueil img{display:block;margin:auto;max-width:100%}
+#accueil p{margin:16px 0 0;color:var(--mut)}
+.t{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.t[role=button]{cursor:pointer}
+.prochain{border-color:#6f9bff;box-shadow:inset 4px 0 #6f9bff;background:#1d2538}
+.badge{grid-column:1/-1;color:#9dbbff;font-size:.8rem;font-weight:600}
+/* Heure réelle en grand, heure prévue barrée dessous : toujours une seule ligne « départ → arrivée » */
+.h{display:flex;gap:10px;font-size:1.5rem;font-weight:600;line-height:1.3;white-space:nowrap}
+.h b,.h s{display:block}
+.h s{color:var(--mut);font-weight:400;font-size:1rem}
+.voie{grid-row:span 2;text-align:center;min-width:60px;max-width:96px;color:var(--mut);font-size:.8rem}
+.voie b{display:block;font-size:1.9rem;line-height:1.2;color:var(--fg)}
+.voie b.long{font-size:1.15rem}
+.num{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:1.05rem}
+.direct{padding:1px 9px;border:1px solid #6f9bff;border-radius:99px;color:#9dbbff;font-size:.8rem;font-weight:600}
+.bas{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:.9rem}
+.plus{white-space:nowrap}
+.plus i{display:inline-block;width:1em;margin-left:2px;text-align:center;font-style:normal;font-size:1.2rem;line-height:1;transition:transform .2s}
+[aria-expanded=true] .plus i{transform:rotate(90deg)}
+.info{color:var(--mut);font-size:.85rem}
+.large{grid-column:1/-1}
+.late{color:var(--late)}.ko{color:var(--ko)}.ok{color:var(--ok)}
+.annule .h{color:var(--mut)}
+.annule .h b{text-decoration:line-through}
+.arrets{grid-column:1/-1;border-top:1px solid var(--line);margin:8px 0 0;padding:8px 0 0;list-style:none}
+.arrets li{display:flex;gap:12px;padding:4px 0}
+.arrets li>:first-child{flex:none}
+.arrets .bout{font-weight:600}
+.arrets small{margin-left:auto;color:var(--mut);white-space:nowrap}
+#bas p{margin-top:0;margin-bottom:0;color:var(--mut);font-size:.7rem;line-height:1.35;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<div id="titre"><h1>Prochains trains</h1><button id="recharger" type="button" hidden><span id="verifie"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div>
+<button id="trajet" type="button" disabled>
+<span id="points" aria-hidden="true"><i></i><i></i></span>
+<span id="gares"><span>…</span><span>…</span></span>
+<span id="inverse" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></span>
+</button>
+<div id="etat" hidden><span id="message" role="status"></span><button class="reessayer" type="button">Réessayer</button></div>
+</header>
+<div id="zone">
+<div id="tirage" aria-hidden="true"><i>↓</i><span></span></div>
+<main id="defile">
+<div id="contenu">
+<div id="accueil" role="alert"><img src="chargement.gif" width="240" height="132" alt=""><p>Chargement des données en cours…</p></div>
+<div id="liste"></div>
+</div>
+</main>
+</div>
+<footer id="bas">
+<p>Données SNCF (ODbL), via Train Nomade<br>Actualisation chaque minute. Vérifiez l'affichage en gare.</p>
+</footer>
+<script>
+const API = "https://api.trainnomade.fr/";
+const PERIODE = 60000;        // actualisation automatique, page visible seulement
+const GIF_MINI = 3000;        // durée minimale du GIF de chargement, pour éviter un flash
+const PERIODE_JOUR = 115000;  // sncf.json (200 ko) ne change au mieux que toutes les 2 minutes
+
+let config = null;            // {depart, arrivee: {nom, uics}, bascule (minutes)}
+let sens = "aller", sensManuel = false;
+let gare = null;              // gare/{uic}.json : les 3 prochaines heures, léger, relu chaque minute
+let journee = null;           // sncf.json : tous les trains suivis et tous leurs arrêts, lu seulement si besoin
+let noms = null;              // gares.json : code UIC -> nom
+let ouvert = null;            // numéro du train déplié
+let erreur = "", erreurJournee = "", enCours = false, derniere = 0;
+let accueil = true;           // GIF ou message d'erreur, tant qu'aucun horaire n'a été affiché
+
+const $ = id => document.getElementById(id);
+const txt = v => String(v ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- Heures : secondes depuis minuit (Paris) du « jour » du fichier ---------- */
+function paris() {
+  const [jour, h] = new Date().toLocaleString("sv-SE", {timeZone: "Europe/Paris"}).split(" ");
+  const [hh, mm, ss] = h.split(":").map(Number);
+  return {jour, s: hh * 3600 + mm * 60 + ss};
+}
+const joursEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+function maintenant(jour) { // dépasse 86 400 si le fichier date de la veille
+  const p = paris();
+  return p.s + 86400 * joursEntre(jour, p.jour);
+}
+const hm = t => { t = ((t % 86400) + 86400) % 86400; return String(Math.floor(t / 3600)).padStart(2, "0") + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0"); };
+const perime = j => j.perime_apres != null && Date.parse(j.perime_apres) < Date.now();
+
+/* ---------- Lecture des fichiers ---------- */
+async function lire(url, cache = "no-cache") { // no-cache : requête conditionnelle (ETag)
+  let r;
+  try { r = await fetch(url, {cache, signal: AbortSignal.timeout(20000)}); }
+  catch (e) { throw new Error(e.name === "TimeoutError" ? "délai dépassé" : "réseau indisponible"); }
+  if (r.status === 429) throw new Error("trop de requêtes, patientez quelques secondes");
+  if (!r.ok) throw new Error("erreur HTTP " + r.status);
+  try { return await r.json(); }
+  catch (e) { throw new Error(e.name === "TimeoutError" ? "délai dépassé" : "réponse illisible"); }
+}
+
+async function chargerConfig() {
+  if (location.protocol === "file:")
+    throw new Error("page ouverte comme un simple fichier, le navigateur interdit alors de lire config.json. Pour l'essayer sur cet ordinateur, lancez « ./lancer.sh » dans le dossier du site");
+  const c = await lire("config.json");
+  const lireGare = cle => {
+    const g = c[cle], uics = [g?.uic ?? []].flat().map(String);
+    if (!g?.nom || !uics.length || !uics.every(u => /^\d{8}$/.test(u)))
+      throw new Error(`« ${cle} » doit avoir un nom et un code UIC à 8 chiffres`);
+    return {nom: String(g.nom), uics};
+  };
+  const depart = lireGare("depart"), arrivee = lireGare("arrivee");
+  if (depart.uics.length + arrivee.uics.length > 4) throw new Error("4 codes UIC au maximum");
+  const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(String(c.heure_bascule ?? "12:00"));
+  if (!m || m[1] > 24 || (m[2] || 0) > 59) throw new Error("« heure_bascule » doit être au format \"12:00\"");
+  config = {depart, arrivee, bascule: m[1] * 60 + Number(m[2] || 0)};
+
+  document.title = `Trains ${depart.nom} ⇄ ${arrivee.nom}`;
+  sensParDefaut();
+}
+
+function sensParDefaut() {
+  if (config && !sensManuel) sens = paris().s < config.bascule * 60 ? "aller" : "retour";
+}
+
+async function chargerGare() {
+  const j = await lire(`${API}gare/${[...config.depart.uics, ...config.arrivee.uics].join(",")}.json`);
+  if (!Array.isArray(j.passages) || !j.jour) throw new Error("format inattendu");
+  // Chaque heure est ramenée à moins de 12 h du relevé : sans ambiguïté autour de minuit.
+  const ref = j.maintenant_s ?? maintenant(j.jour);
+  const caler = t => t == null ? null : ref + (((t - ref) % 86400) + 129600) % 86400 - 43200;
+  gare = {...j, recu: paris().s, passages: j.passages.map(p => ({...p, s: String(p.s), a: caler(p.a), d: caler(p.d)}))};
+}
+
+async function chargerJournee() {
+  if (journee && Date.now() - journee.recu < PERIODE_JOUR) return;
+  try {
+    const [j, n] = await Promise.all([
+      lire(API + "sncf.json"),
+      noms || lire("gares.json", "default").catch(() => null) // sans la table, on affiche les codes
+    ]);
+    if (!j.trains || !j.jour) throw new Error("format inattendu");
+    noms = n;
+    journee = {...j, recu: Date.now()};
+    erreurJournee = "";
+  } catch (e) { erreurJournee = e.message; }
+}
+
+// Arrêts d'un train de sncf.json ; « j » : jour de service, si ce n'est pas celui du fichier
+function arretsDe(n) {
+  const t = journee?.trains[n];
+  if (!t) return null;
+  const decalage = t.j ? 86400 * joursEntre(journee.jour, t.j) : 0;
+  return t.ar.map(a => ({...a, n, an: t.an, nm: t.nm, s: String(a.s),
+    a: a.a == null ? null : a.a + decalage, d: a.d == null ? null : a.d + decalage}));
+}
+
+/* ---------- Trajets directs ---------- */
+const supprime = ({dep, arr}) => Boolean(dep.an || dep.x || arr.an || arr.x);
+const estime = dep => dep.d + (dep.rd || 0);
+
+function trajets(passages, de, vers, now) {
+  const arrivees = new Map();
+  for (const p of passages) if (vers.includes(p.s) && p.a != null) arrivees.set(p.n, [...(arrivees.get(p.n) || []), p]);
+  return passages
+    .filter(p => de.includes(p.s) && p.d != null)
+    .map(dep => ({dep, arr: (arrivees.get(dep.n) || []).filter(a => a.a > dep.d).sort((x, y) => x.a - y.a)[0]}))
+    .filter(t => t.arr && (supprime(t) || !t.dep.p) && estime(t.dep) >= now - 60)
+    .sort((x, y) => estime(x.dep) - estime(y.dep));
+}
+
+const bouts = () => sens === "aller" ? [config.depart.uics, config.arrivee.uics] : [config.arrivee.uics, config.depart.uics];
+
+function listeCourante() {
+  const [de, vers] = bouts();
+  const proches = trajets(gare.passages, de, vers, maintenant(gare.jour));
+  if (proches.length || !journee) return {liste: proches, vieux: perime(gare)};
+  // Rien dans les 3 heures (long trajet, par exemple) : on cherche parmi tous les trains suivis.
+  const passages = Object.keys(journee.trains).flatMap(n =>
+    journee.trains[n].ar.some(a => de.includes(String(a.s))) ? arretsDe(n) : []);
+  return {liste: trajets(passages, de, vers, maintenant(journee.jour)), vieux: perime(journee)};
+}
+
+/* ---------- Affichage ---------- */
+function heure(prevue, retard) {
+  return retard && Math.abs(retard) >= 60
+    ? `<s>${hm(prevue)}</s> <span class="late">${hm(prevue + retard)}</span>`
+    : hm(prevue);
+}
+const grande = (prevue, retard) => retard && Math.abs(retard) >= 60
+  ? `<div><b class="late">${hm(prevue + retard)}</b><s>${hm(prevue)}</s></div>`
+  : `<div><b>${hm(prevue)}</b></div>`;
+const nomGare = s => noms?.[s] || gare?.noms?.[s] || "Gare " + s;
+
+// Arrêts entre les deux gares : [] pour un train direct, null si on ne sait pas
+function milieuDe(dep, arr) {
+  const tous = arretsDe(dep.n) || [];
+  const i = tous.findIndex(p => p.s === dep.s), k = tous.findIndex((p, x) => x > i && p.s === arr.s);
+  return i >= 0 && k > i ? tous.slice(i + 1, k) : null;
+}
+
+function arrets(dep, arr, vieux) {
+  const ligne = (p, nom, t, r, classe = "") => `<li class="${classe}"><span>${heure(t, vieux ? 0 : r)}</span><span>${txt(nom)}</span><small>${p.an || p.x ? '<span class="ko">supprimé</span>' : p.v ? "voie " + txt(p.v) : ""}</small></li>`;
+  const nomBout = p => (config.depart.uics.includes(p.s) ? config.depart : config.arrivee).nom;
+  const connus = milieuDe(dep, arr), milieu = connus || [];
+  const note = connus ? "" : journee ? "Arrêts non communiqués pour ce train." : erreurJournee ? "" : "Chargement des arrêts…";
+  return `<ul class="arrets">${ligne(dep, nomBout(dep), dep.d, dep.rd, "bout")}${milieu.map(p => ligne(p, nomGare(p.s), p.d ?? p.a, p.d != null ? p.rd : p.ra)).join("")}${ligne(arr, nomBout(arr), arr.a, arr.ra, "bout")}</ul>`
+    + (note ? `<div class="info large">${note}</div>` : "")
+    + (erreurJournee ? `<div class="info large ko">Arrêts non actualisés (${txt(erreurJournee)}). Nouvel essai dans moins d'une minute.</div>` : "");
+}
+
+function tuile({dep, arr}, prochain, vieux) {
+  const annule = supprime({dep, arr});
+  const retard = Math.max(dep.rd || 0, arr.ra || 0);
+  const statut = annule ? '<span class="ko">Supprimé</span>'
+    : dep.nm || vieux ? "Horaire théorique"
+    : retard >= 60 ? `<span class="late">Retard ${Math.round(retard / 60)} min</span>`
+    : '<span class="ok">À l\'heure</span>';
+  const direct = milieuDe(dep, arr)?.length === 0; // rien à déplier
+  const deplie = !direct && ouvert === String(dep.n), voie = String(dep.v || "–");
+  return `<div class="t${annule ? " annule" : ""}${prochain ? " prochain" : ""}"${direct ? "" : ` role="button" tabindex="0" aria-expanded="${deplie}"`} data-n="${txt(dep.n)}">
+    ${prochain ? '<div class="badge">Prochain train</div>' : ""}
+    <div class="h">${grande(dep.d, vieux || annule ? 0 : dep.rd)}<span>→</span>${grande(arr.a, vieux || annule ? 0 : arr.ra)}</div>
+    <div class="voie">Voie départ<b${voie.length > 3 ? ' class="long"' : ""}>${txt(voie)}</b>${arr.v ? "Arrivée: " + txt(arr.v) : ""}</div>
+    <div class="num"><span>Train n° ${txt(String(dep.n).split("/")[0])}</span>${direct ? '<span class="direct">Direct</span>' : ""}</div>
+    <div class="bas"><span>${statut}</span>${direct ? "" : '<span class="plus">Arrêts<i aria-hidden="true">›</i></span>'}</div>
+    ${deplie ? arrets(dep, arr, vieux) : ""}
+  </div>`;
+}
+
+const GIF = $("accueil").innerHTML;
+let vueAccueil = GIF;
+function afficher() {
+  if (config) {
+    const [a, b] = sens === "aller" ? [config.depart.nom, config.arrivee.nom] : [config.arrivee.nom, config.depart.nom];
+    $("gares").innerHTML = `<span>${txt(a)}</span><span>${txt(b)}</span>`;
+    $("trajet").setAttribute("aria-label", `Trajet de ${a} à ${b}. Inverser le sens`);
+    $("trajet").disabled = false;
+    $("inverse").classList.toggle("tourne", sens === "retour");
+  }
+  $("recharger").disabled = enCours;
+  $("recharger").hidden = accueil;
+
+  // Premier chargement : GIF, puis horaires ou message d'erreur
+  $("accueil").hidden = !accueil;
+  if (accueil) {
+    const vue = enCours ? GIF : `${txt(erreur)}<button class="reessayer" type="button">Réessayer</button>`;
+    if (vue !== vueAccueil) $("accueil").innerHTML = vueAccueil = vue;
+    return;
+  }
+
+  const {liste, vieux} = listeCourante();
+  $("verifie").textContent = "Vérifié à " + hm(gare.recu);
+  $("recharger").setAttribute("aria-label", `Vérifié à ${hm(gare.recu)}. Recharger`);
+  const message = erreur || (vieux ? "Données périmées : retards et voies non fiables." : "");
+  $("message").textContent = message;
+  $("etat").hidden = !message;
+  const reessayer = $("etat").querySelector("button");
+  reessayer.hidden = !erreur;
+  reessayer.disabled = enCours;
+
+  const premier = liste.find(t => !supprime(t));
+  const focus = document.activeElement?.dataset?.n;
+  $("liste").innerHTML = liste.map(t => tuile(t, t === premier, vieux)).join("")
+    || `<p>${journee ? "Aucun train direct annoncé en temps réel pour le moment."
+      : erreurJournee ? `Aucun train direct dans les 3 prochaines heures. Recherche au-delà impossible (${txt(erreurJournee)}).`
+      : "Aucun train direct dans les 3 prochaines heures. Recherche au-delà…"}</p>`;
+  if (focus) $("liste").querySelector(`[data-n="${CSS.escape(focus)}"]`)?.focus({preventScroll: true});
+}
+
+/* ---------- Chargement ---------- */
+// sncf.json (arrêts de chaque train) est lu si un train affiché n'y est pas encore connu,
+// si une tuile est dépliée, ou si les 3 prochaines heures sont vides.
+async function completer() {
+  const [de, vers] = bouts();
+  const liste = trajets(gare.passages, de, vers, maintenant(gare.jour));
+  if (ouvert || !liste.length || journee?.jour !== gare.jour || liste.some(t => !journee.trains[t.dep.n])) {
+    await chargerJournee();
+    afficher();
+  }
+}
+
+let chargement = null;
+const charger = () => chargement ??= (async () => {
+  enCours = true;
+  derniere = Date.now();
+  afficher();
+  if (!accueil) $("recharger").classList.add("tourne");
+  const gif = accueil && new Promise(r => setTimeout(r, GIF_MINI));
+  let etape = "Configuration illisible";
+  try {
+    if (!config) await chargerConfig();
+    etape = "Impossible de charger les horaires";
+    await chargerGare();
+    erreur = "";
+  } catch (e) { erreur = `${etape} : ${e.message}.`; }
+  const complement = gare && completer(); // en parallèle du GIF
+  await gif;
+  if (gare) { accueil = false; afficher(); await complement; }
+  enCours = false;
+  afficher();
+})().finally(() => { chargement = null; });
+
+function siNecessaire() {
+  if (document.visibilityState === "visible" && Date.now() - derniere >= PERIODE) charger();
+}
+setInterval(siNecessaire, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  sensParDefaut(); // au retour sur la page, sauf si un sens a été choisi à la main
+  afficher();
+  siNecessaire();
+});
+
+/* ---------- Actions ---------- */
+$("recharger").onclick = charger;
+// L'icône ne s'arrête qu'à la fin d'un tour complet, même si la réponse est immédiate.
+$("recharger").addEventListener("animationiteration", () => { if (!enCours) $("recharger").classList.remove("tourne"); });
+$("etat").onclick = $("accueil").onclick = e => { if (e.target.closest(".reessayer")) charger(); };
+
+$("trajet").onclick = () => {
+  sens = sens === "aller" ? "retour" : "aller";
+  sensManuel = true;
+  $("defile").scrollTop = 0;
+  afficher();
+  if (gare) completer();
+};
+
+function basculer(e) {
+  const t = e.target.closest(".t[role=button]");
+  if (!t) return;
+  ouvert = ouvert === t.dataset.n ? null : t.dataset.n;
+  afficher();
+  if (ouvert) completer();
+}
+$("liste").onclick = basculer;
+$("liste").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); basculer(e); } };
+
+/* ---------- Tirer pour recharger ---------- */
+{
+  const SEUIL = 56, MAXI = 90, zone = $("defile"), ind = $("tirage");
+  let depart = null, actif = false, hauteur = 0;
+
+  const placer = (h, classe = "", texte = "") => {
+    hauteur = h;
+    $("contenu").style.transform = h ? `translateY(${h}px)` : "";
+    ind.style.visibility = h ? "visible" : "hidden";
+    ind.style.opacity = Math.min(1, h / SEUIL);
+    ind.className = classe;
+    ind.lastElementChild.textContent = texte;
+  };
+  const lacher = async valide => {
+    depart = null;
+    if (!actif) return;
+    actif = false;
+    $("contenu").classList.add("anime");
+    if (valide && hauteur >= SEUIL) {
+      placer(SEUIL, "charge", "Chargement…");
+      await Promise.all([charger(), new Promise(r => setTimeout(r, 400))]);
+      if (actif) return; // un nouveau geste a commencé entre-temps
+    }
+    placer(0);
+  };
+
+  zone.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    depart = e.touches.length === 1 && zone.scrollTop <= 0 ? {x: t.clientX, y: t.clientY} : null;
+  }, {passive: true});
+  zone.addEventListener("touchmove", e => {
+    if (!depart) return;
+    if (e.touches.length > 1) return void lacher(false);
+    const dy = e.touches[0].clientY - depart.y, dx = Math.abs(e.touches[0].clientX - depart.x);
+    if (!actif) {
+      if (dy < -3 || dx > Math.max(dy, 6) || !e.cancelable) { depart = null; return; } // défilement normal
+      if (dy < 6) return; // simple appui
+      actif = true;
+      $("contenu").classList.remove("anime");
+    }
+    e.preventDefault(); // ni rebond, ni rechargement natif de la page
+    const h = Math.min(MAXI, Math.max(1, dy * .5));
+    placer(h, h >= SEUIL ? "pret" : "", h >= SEUIL ? "Relâchez pour recharger" : "Tirez pour recharger");
+  }, {passive: false});
+  zone.addEventListener("touchend", () => lacher(true));
+  zone.addEventListener("touchcancel", () => lacher(false));
+}
+
+charger();
+</script>
+</body>
+</html>
