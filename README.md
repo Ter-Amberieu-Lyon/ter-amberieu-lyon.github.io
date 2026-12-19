@@ -7,7 +7,7 @@ Page statique qui affiche les prochains trains directs entre deux gares, dans le
 Touchez « Changer de ligne », en haut à droite, choisissez le départ puis l'arrivée, et enregistrez. Les gares apparaissent à partir de 3 lettres tapées. Rien ne change tant que la ligne n'est pas enregistrée. Sur l'écran principal, toucher les gares ou le rond bleu inverse le sens.
 
 - **Arrivée** : la liste se limite aux gares reliées au départ par un train direct. Si votre recherche n'y trouve rien, les autres gares sont proposées, signalées comme sans train direct connu.
-- **Mes lignes** : le départ est au-dessus, l'arrivée en dessous. À gauche, la poubelle supprime la ligne ; à droite, les deux flèches inversent son sens et la flèche bleue affiche les trajets. Toutes les lignes peuvent être supprimées, y compris celle par défaut, sauf s'il n'en reste qu'une.
+- **Mes lignes** : le départ est au-dessus, l'arrivée en dessous. Touchez les noms pour afficher les trajets. À gauche, la poubelle supprime la ligne ; à droite, les deux flèches inversent son sens. Toutes les lignes peuvent être supprimées, y compris celle par défaut, sauf s'il n'en reste qu'une.
 - **Sens** : la page s'ouvre toujours dans le sens enregistré, celui affiché dans « Mes lignes ». Une ligne n'est enregistrée qu'une fois, dans le dernier sens choisi.
 
 Les lignes sont enregistrées dans le navigateur : elles ne valent que pour cet appareil. Sur iPhone, Safari et l'icône de l'écran d'accueil ont chacun les leurs.
