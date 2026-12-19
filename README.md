@@ -22,7 +22,7 @@ Une fois le fichier publié, GitHub Pages peut mettre quelques minutes à servir
 
 ## Trouver un code UIC
 
-1. Ouvrez `gares.json` et cherchez le nom de la gare (Ctrl+F, ou Cmd+F sur Mac). Le code est au début de la ligne : `"87743716":"Ambérieu-en-Bugey"`.
+1. Ouvrez `assets/gares.json` et cherchez le nom de la gare (Ctrl+F, ou Cmd+F sur Mac). Le code est au début de la ligne : `"87743716":"Ambérieu-en-Bugey"`.
 2. Vérifiez-le en ouvrant `https://api.trainnomade.fr/gare/CODE.json` (avec votre code à la place de `CODE`) : le champ `noms` doit contenir la gare et `passages` ses prochains trains.
 
 Certaines gares ont plusieurs codes. Indiquez-les alors sous forme de liste, avec 4 codes au maximum pour les deux gares réunies :
@@ -64,11 +64,11 @@ Ouvrir `index.html` par double-clic ne suffit pas : le navigateur refuse alors d
 |---|---|
 | `index.html` | la page (HTML, CSS, JavaScript) |
 | `config.json` | gares et heure de bascule |
-| `gares.json` | noms des gares par code UIC, pour les arrêts intermédiaires. Si un nom manque, la page affiche le code : ajoutez une ligne au fichier |
-| `chargement.gif` | animation du premier chargement |
-| `apple-touch-icon.png`, `favicon.png` | icône de l'écran d'accueil et icône d'onglet |
+| `assets/gares.json` | noms des gares par code UIC, pour les arrêts intermédiaires. Si un nom manque, la page affiche le code : ajoutez une ligne au fichier |
+| `assets/chargement.gif` | animation du premier chargement |
+| `assets/apple-touch-icon.png`, `assets/favicon.png` | icône de l'écran d'accueil et icône d'onglet |
 | `lancer.sh` | essai en local, inutile à GitHub Pages |
 
 ## Données
 
-Données SNCF (ODbL), via [Train Nomade](https://trainnomade.fr/api/). `gares.json` provient des jeux ouverts « Gares de voyageurs » et « Horaires SNCF » (GTFS) de la SNCF, sous licence ODbL, relevés le 19 décembre 2026.
+Données SNCF (ODbL), via [Train Nomade](https://trainnomade.fr/api/). `assets/gares.json` provient des jeux ouverts « Gares de voyageurs » et « Horaires SNCF » (GTFS) de la SNCF, sous licence ODbL, relevés le 19 décembre 2026.
