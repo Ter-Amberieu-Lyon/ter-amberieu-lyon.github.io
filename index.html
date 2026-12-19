@@ -23,7 +23,8 @@ header,#bas{flex:none;background:var(--bg);touch-action:none;z-index:1}
 header{padding:calc(4px + env(safe-area-inset-top)) var(--d) 12px var(--g);border-bottom:1px solid var(--line)}
 #bas{padding:8px var(--d) max(10px,env(safe-area-inset-bottom)) var(--g);border-top:1px solid var(--line)}
 header>*,#bas>*,#contenu{max-width:596px;margin-left:auto;margin-right:auto}
-.titre{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
+/* Rangée de titre, la même sur toutes les pages : titre à gauche, pastille ou heure à droite */
+.titre{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;margin-bottom:4px}
 h2{font-size:min(1.3rem,5.6vw);line-height:1.2;margin:0}
 /* « Vérifié à … ↻ » : discret, mais 44 px de haut et utilisable à la souris, au clavier et avec VoiceOver */
 #recharger{display:flex;align-items:center;gap:7px;min-height:44px;margin-right:-8px;padding:0 8px;border:0;background:none;color:var(--mut);font-size:.85rem;white-space:nowrap}
@@ -45,18 +46,15 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 #gares span{display:block;padding:3px 0}
 #inverse{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--acc);color:#fff;transition:transform .25s,background-color .15s}
 #inverse.tourne{transform:rotate(180deg)}
-/* Pastilles : 34 px de haut à l'œil, 44 px au toucher grâce à ::after */
-.pastille{position:relative;flex:none;white-space:nowrap;min-height:34px;padding:0 14px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:.9rem;font-weight:600}
-.pastille::after{content:"";position:absolute;inset:-6px}
+/* Pastilles : 38 px de haut à l'œil, 46 px au toucher grâce à ::after */
+.pastille{position:relative;flex:none;white-space:nowrap;min-height:38px;padding:0 12px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:1rem;font-weight:600}
+.pastille::after{content:"";position:absolute;inset:-4px}
 .pastille:active{background:#1d2538}
-#changer{min-height:38px;font-size:1rem}
-#changer::after{inset:-4px}
 #changer:disabled{visibility:hidden}
 /* Pages « Changer de ligne » et choix d'une gare ; --haut suit la place laissée par le clavier du téléphone */
 .page{width:100%;max-width:620px;height:var(--haut,100dvh);max-height:none;margin:0 auto;padding:calc(4px + env(safe-area-inset-top)) var(--d) 0 var(--g);border:0;background:var(--bg);color:var(--fg);overflow:hidden}
 .page[open]{display:flex;flex-direction:column}
 .page::backdrop{background:#000a}
-.haut{flex:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px;margin-bottom:4px}
 .corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .corps h3{margin:12px 0 4px;color:var(--mut);font-size:.8rem;font-weight:600}
 .corps ul{margin:0;padding:0;list-style:none}
@@ -75,7 +73,7 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 #mes-lignes li{padding:6px 0}
 #mes-lignes .nom span{display:block;padding-left:12px;text-indent:-12px} /* la suite d'un nom long est en retrait */
 #mes-lignes .nom[aria-current]{color:#9dbbff;font-weight:600}
-#ligne h3{margin-top:20px;color:var(--fg);font-size:1.1rem}
+#ligne .corps .titre{margin-top:12px}
 #mes-lignes button{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 #mes-lignes .nom{flex:1;width:auto;min-width:0;padding:4px;display:block;color:inherit;line-height:1.35;text-align:left}
 #mes-lignes button:disabled{opacity:.3}
@@ -140,6 +138,8 @@ button,input,.t{transition:background-color .15s,border-color .15s,color .15s}
 #mes-lignes .inverser:hover{background:#232731;border-radius:50%;color:var(--fg)}
 #mes-lignes .suppr:enabled:hover{background:#3a2024;border-radius:50%;color:var(--ko)}
 }
+/* Contour de sélection : seulement en navigant au clavier (voir « clavier » dans le script) */
+h2:focus,html:not(.clavier) button:focus{outline:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -169,17 +169,17 @@ button,input,.t{transition:background-color .15s,border-color .15s,color .15s}
 <p>Données SNCF (ODbL), via Train Nomade<br>Actualisation chaque minute. Vérifiez l'affichage en gare.</p>
 </footer>
 <dialog id="ligne" class="page" aria-labelledby="ligne-titre">
-<div class="haut"><h2 id="ligne-titre">Changer de ligne</h2><button class="fermer pastille" type="button">Voir les horaires</button></div>
+<div class="titre"><h2 id="ligne-titre" tabindex="-1" autofocus>Changer de ligne</h2><button class="fermer pastille" type="button">Voir les horaires</button></div>
 <div class="corps">
 <button id="champ-depart" class="champ" type="button"><small>Départ</small><span></span></button>
 <button id="champ-arrivee" class="champ" type="button"><small>Arrivée</small><span></span></button>
 <button id="enregistrer" type="button">Enregistrer la ligne</button>
-<h3>Mes lignes</h3>
+<div class="titre"><h2>Mes lignes</h2></div>
 <ul id="mes-lignes"></ul>
 </div>
 </dialog>
 <dialog id="choix" class="page" aria-labelledby="choix-titre">
-<div class="haut"><h2 id="choix-titre"></h2><button class="fermer pastille" type="button">Retour</button></div>
+<div class="titre"><h2 id="choix-titre"></h2><button class="fermer pastille" type="button">Retour</button></div>
 <input id="recherche" type="search" placeholder="Rechercher une gare" aria-label="Rechercher une gare" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autofocus>
 <div id="resultats" class="corps"></div>
 </dialog>
@@ -485,6 +485,10 @@ async function verifierVersion() {
 }
 
 /* ---------- Actions ---------- */
+// En ouvrant ou fermant une page, le navigateur sélectionne un bouton : Safari l'entoure même après un appui
+addEventListener("keydown", e => { if (e.key === "Tab") document.documentElement.classList.add("clavier"); });
+addEventListener("pointerdown", () => document.documentElement.classList.remove("clavier"));
+
 $("recharger").onclick = charger;
 // L'icône ne s'arrête qu'à la fin d'un tour complet, même si la réponse est immédiate.
 $("recharger").addEventListener("animationiteration", () => { if (!enCours) $("recharger").classList.remove("tourne"); });

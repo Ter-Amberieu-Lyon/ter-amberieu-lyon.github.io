@@ -39,7 +39,8 @@ Documentation : https://trainnomade.fr/api/
 - Chaque ligne de « Mes lignes » montre, de gauche à droite : poubelle, noms, inverser. Toucher les noms affiche les trajets : pas de bouton « voir », qui ferait doublon. Départ et arrivée sont l'un sous l'autre, sans « → » dans le texte : elle se retrouvait en début de ligne.
 - Écran principal en deux parties : « Ma ligne » (gares, inversion, « Changer de ligne »), fixe comme un en-tête, puis « Prochains trains » (heure de vérification, rechargement, liste), qui défile.
 - « Changer de ligne » est à droite du titre « Ma ligne », en taille normale sur une seule ligne : dans la carte, il devenait trop petit sur iPhone. Le rond bleu est tout à droite de la carte. « Ma ligne » s'aligne sur la carte, y compris sur grand écran.
-- « Changer de ligne », « Voir les horaires » et « Retour » sont des pastilles (`.pastille`).
+- « Changer de ligne », « Voir les horaires » et « Retour » sont des pastilles (`.pastille`). Titres (`.titre`) et pastilles ont le même style sur toutes les pages.
+- Pas de contour sur un bouton après un appui ou un clic : il n'apparaît qu'au clavier (classe `clavier`).
 - La ligne par défaut peut être supprimée comme les autres ; la dernière ligne restante ne peut pas l'être.
 - Couleurs au survol sur tous les boutons et champs, dans `@media (hover:hover)` seulement.
 - Pas de bouton d'inversion entre Départ et Arrivée.
