@@ -38,6 +38,14 @@ Certaines gares ont plusieurs codes. Indiquez-les alors sous forme de liste, ave
 - Les données sont relues chaque minute, seulement quand la page est visible.
 - Un sens choisi à la main est conservé jusqu'à la réouverture de la page.
 
+## Ajouter à l'écran d'accueil (iPhone)
+
+Dans Safari, ouvrez la page, touchez Partager, puis « Sur l'écran d'accueil ». Si l'option « Ouvrir comme app web » est proposée, laissez-la activée. Après un changement d'icône, supprimez l'ancien raccourci et ajoutez-le de nouveau.
+
+## Moteurs de recherche
+
+La balise `robots` de `index.html` demande de ne pas indexer la page. N'ajoutez pas de `robots.txt` qui la bloquerait : les moteurs ne pourraient plus lire cette consigne.
+
 ## Essayer en local
 
 Dans le dossier du site (Python 3 est nécessaire) :
@@ -58,6 +66,7 @@ Ouvrir `index.html` par double-clic ne suffit pas : le navigateur refuse alors d
 | `config.json` | gares et heure de bascule |
 | `gares.json` | noms des gares par code UIC, pour les arrêts intermédiaires. Si un nom manque, la page affiche le code : ajoutez une ligne au fichier |
 | `chargement.gif` | animation du premier chargement |
+| `apple-touch-icon.png`, `favicon.png` | icône de l'écran d'accueil et icône d'onglet |
 | `lancer.sh` | essai en local, inutile à GitHub Pages |
 
 ## Données
