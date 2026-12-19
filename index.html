@@ -46,7 +46,7 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 #inverse{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--acc);color:#fff;transition:transform .25s,background-color .15s}
 #inverse.tourne{transform:rotate(180deg)}
 /* Pastilles : 34 px de haut à l'œil, 44 px au toucher grâce à ::after */
-.pastille{position:relative;min-height:34px;padding:0 14px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:.9rem;font-weight:600}
+.pastille{position:relative;flex:none;white-space:nowrap;min-height:34px;padding:0 14px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:.9rem;font-weight:600}
 .pastille::after{content:"";position:absolute;inset:-6px}
 .pastille:active{background:#1d2538}
 #changer{min-height:38px;font-size:1rem}
@@ -56,7 +56,7 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 .page{width:100%;max-width:620px;height:var(--haut,100dvh);max-height:none;margin:0 auto;padding:calc(4px + env(safe-area-inset-top)) var(--d) 0 var(--g);border:0;background:var(--bg);color:var(--fg);overflow:hidden}
 .page[open]{display:flex;flex-direction:column}
 .page::backdrop{background:#000a}
-.haut{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:4px}
+.haut{flex:none;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px;margin-bottom:4px}
 .corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .corps h3{margin:12px 0 4px;color:var(--mut);font-size:.8rem;font-weight:600}
 .corps ul{margin:0;padding:0;list-style:none}
@@ -169,7 +169,7 @@ button,input,.t{transition:background-color .15s,border-color .15s,color .15s}
 <p>Données SNCF (ODbL), via Train Nomade<br>Actualisation chaque minute. Vérifiez l'affichage en gare.</p>
 </footer>
 <dialog id="ligne" class="page" aria-labelledby="ligne-titre">
-<div class="haut"><h2 id="ligne-titre">Changer de ligne</h2><button class="fermer pastille" type="button">Annuler</button></div>
+<div class="haut"><h2 id="ligne-titre">Changer de ligne</h2><button class="fermer pastille" type="button">Voir les horaires</button></div>
 <div class="corps">
 <button id="champ-depart" class="champ" type="button"><small>Départ</small><span></span></button>
 <button id="champ-arrivee" class="champ" type="button"><small>Arrivée</small><span></span></button>
