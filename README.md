@@ -4,7 +4,7 @@ Page statique qui affiche les prochains trains directs entre deux gares, dans le
 
 ## Changer de ligne
 
-Touchez « Changer de ligne », à côté des noms des gares, choisissez le départ puis l'arrivée, et enregistrez. Les gares apparaissent à partir de 3 lettres tapées. Rien ne change tant que la ligne n'est pas enregistrée. Sur l'écran principal, toucher les gares ou le rond bleu inverse le sens.
+Touchez « Changer de ligne », en haut à droite, choisissez le départ puis l'arrivée, et enregistrez. Les gares apparaissent à partir de 3 lettres tapées. Rien ne change tant que la ligne n'est pas enregistrée. Sur l'écran principal, toucher les gares ou le rond bleu inverse le sens.
 
 - **Arrivée** : la liste se limite aux gares reliées au départ par un train direct. Si votre recherche n'y trouve rien, les autres gares sont proposées, signalées comme sans train direct connu.
 - **Mes lignes** : le départ est au-dessus, l'arrivée en dessous. À gauche, la poubelle supprime la ligne ; à droite, les deux flèches inversent son sens et la flèche bleue affiche les trajets. Toutes les lignes peuvent être supprimées, y compris celle par défaut, sauf s'il n'en reste qu'une.
@@ -26,7 +26,7 @@ La ligne affichée quand rien n'est enregistré dans le navigateur se règle dan
 - `nom` : libellé affiché dans l'en-tête et dans les arrêts, à votre convenance.
 - `uic` : code de la gare, 8 chiffres entre guillemets.
 
-Une fois le fichier publié, GitHub Pages peut mettre quelques minutes à servir la nouvelle version.
+Une fois le fichier publié, GitHub Pages peut mettre quelques minutes à servir la nouvelle version. La page vérifie à l'ouverture, et à chaque retour dessus, si une version plus récente de `index.html` est en ligne, et se recharge alors d'elle-même.
 
 ## Mettre à jour les liaisons
 

@@ -23,9 +23,8 @@ header,#bas{flex:none;background:var(--bg);touch-action:none;z-index:1}
 header{padding:calc(4px + env(safe-area-inset-top)) var(--d) 12px var(--g);border-bottom:1px solid var(--line)}
 #bas{padding:8px var(--d) max(10px,env(safe-area-inset-bottom)) var(--g);border-top:1px solid var(--line)}
 header>*,#bas>*,#contenu{max-width:596px;margin-left:auto;margin-right:auto}
-#titre{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
+.titre{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
 h2{font-size:1.1rem;margin:0}
-header h2{margin:0 auto;padding:8px 0}
 /* « Vérifié à … ↻ » : discret, mais 44 px de haut et utilisable à la souris, au clavier et avec VoiceOver */
 #recharger{display:flex;align-items:center;gap:7px;min-height:44px;margin-right:-8px;padding:0 8px;border:0;background:none;color:var(--mut);font-size:.85rem;white-space:nowrap}
 #recharger svg{color:#9dbbff}
@@ -33,8 +32,8 @@ header h2{margin:0 auto;padding:8px 0}
 .reessayer{min-height:44px;padding:6px 18px;font-weight:600}
 .reessayer:disabled{opacity:.6}
 button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* Carte, sur une seule rangée : les gares, « Changer de ligne », puis le rond. Les gares et le rond inversent le sens */
-#carte{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;padding-right:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+/* Carte : les gares et le rond inversent le sens */
+#carte{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;padding-right:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 #trajet{display:grid;grid-template-columns:12px 1fr;gap:0 10px;align-items:center;width:100%;padding:10px 0 10px 14px;border:0;background:none;text-align:left}
 #trajet:active{color:#9dbbff}
 #points{align-self:stretch;margin:9px 0;position:relative}
@@ -50,9 +49,8 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 .pastille{position:relative;min-height:34px;padding:0 14px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:.9rem;font-weight:600}
 .pastille::after{content:"";position:absolute;inset:-6px}
 .pastille:active{background:#1d2538}
-#changer{min-height:44px;padding:0 10px;font-size:.8rem;line-height:1.25}
-#changer span{display:block}
-@media (min-width:480px){#changer{min-height:34px;padding:0 14px;font-size:.9rem}#changer span{display:inline}}
+#changer{min-height:38px;font-size:1rem}
+#changer::after{inset:-4px}
 #changer:disabled{visibility:hidden}
 /* Pages « Changer de ligne » et choix d'une gare ; --haut suit la place laissée par le clavier du téléphone */
 .page{width:100%;max-width:620px;height:var(--haut,100dvh);max-height:none;margin:0 auto;padding:calc(4px + env(safe-area-inset-top)) var(--d) 0 var(--g);border:0;background:var(--bg);color:var(--fg);overflow:hidden}
@@ -148,13 +146,12 @@ button,input,.t,.nom{transition:background-color .15s,border-color .15s,color .1
 </head>
 <body>
 <header>
-<h2>Ma ligne</h2>
+<div class="titre"><h2>Ma ligne</h2><button id="changer" class="pastille" type="button" disabled>Changer de ligne</button></div>
 <div id="carte">
 <button id="trajet" type="button" disabled>
 <span id="points" aria-hidden="true"><i></i><i></i></span>
 <span id="gares"><span>…</span><span>…</span></span>
 </button>
-<button id="changer" class="pastille" type="button" disabled><span>Changer</span> <span>de ligne</span></button>
 <button id="inverse" type="button" tabindex="-1" aria-hidden="true" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
 </div>
 </header>
@@ -162,7 +159,7 @@ button,input,.t,.nom{transition:background-color .15s,border-color .15s,color .1
 <div id="tirage" aria-hidden="true"><i>↓</i><span></span></div>
 <main id="defile">
 <div id="contenu">
-<div id="titre"><h2>Prochains trains</h2><button id="recharger" type="button" hidden><span id="verifie"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div>
+<div class="titre"><h2>Prochains trains</h2><button id="recharger" type="button" hidden><span id="verifie"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div>
 <div id="etat" hidden><span id="message" role="status"></span><button class="reessayer" type="button">Réessayer</button></div>
 <div id="accueil" role="alert"><img src="assets/chargement.gif" width="240" height="132" alt=""><p>Chargement des données en cours…</p></div>
 <div id="liste"></div>
@@ -471,7 +468,22 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   afficher();
   siNecessaire();
+  verifierVersion();
 });
+
+/* ---------- Nouvelle version du site ---------- */
+// Ouverte depuis l'écran d'accueil, la page peut rester des jours en mémoire ou venir du cache :
+// si le serveur en a une plus récente, on la recharge, une seule fois par version.
+async function verifierVersion() {
+  try {
+    const r = await fetch(location.href, {method: "HEAD", cache: "no-cache", signal: AbortSignal.timeout(20000)});
+    const enLigne = Date.parse(r.headers.get("Last-Modified")), ici = Date.parse(document.lastModified);
+    if (!r.ok || !(enLigne - ici > 1000) || document.querySelector("dialog[open]")) return;
+    if (sessionStorage.getItem("trains.version") === String(enLigne)) return;
+    sessionStorage.setItem("trains.version", enLigne);
+    location.reload();
+  } catch {} // hors ligne ou stockage bloqué : on garde la version affichée
+}
 
 /* ---------- Actions ---------- */
 $("recharger").onclick = charger;
@@ -744,6 +756,7 @@ $("resultats").onclick = e => {
 }
 
 charger();
+verifierVersion();
 </script>
 </body>
 </html>

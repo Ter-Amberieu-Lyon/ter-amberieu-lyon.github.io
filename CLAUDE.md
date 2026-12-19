@@ -28,6 +28,7 @@ Documentation : https://trainnomade.fr/api/
 - **`gare` vaut `null` tant que `accueil` est vrai** : `afficher()` s'arrête alors avant la liste.
 - **Sens** : `"aller"` est le sens enregistré, `"retour"` l'inverse, non mémorisé. Le changement automatique à midi a été retiré volontairement.
 - **Stockage du navigateur** (`trains.ligne` : ligne affichée si elle diffère de `config.json` ; `trains.mes-lignes` : lignes enregistrées, absente s'il n'y a que celle par défaut) : il peut être vide, bloqué ou corrompu. Passer par `memoire` et valider avec `ligneValide()`.
+- **Mise à jour** : `verifierVersion()` compare `document.lastModified` à l'en-tête `Last-Modified` du serveur, car l'icône de l'écran d'accueil garde longtemps l'ancienne page.
 - **`assets/lignes.json` est généré** par `maj-lignes.py` : ne pas le modifier à la main. Il est incomplet pour les Transilien, d'où le repli « Aucun train direct connu » dans `proposer()`.
 - **Liste des gares** : environ 3 800 noms. Elle s'affiche par lots de 100, car tout afficher d'un coup prenait 700 ms.
 
@@ -37,7 +38,7 @@ Documentation : https://trainnomade.fr/api/
 - Après le choix du départ, ne pas ouvrir l'arrivée automatiquement.
 - Chaque ligne de « Mes lignes » montre, de gauche à droite : poubelle, noms, inverser, flèche bleue (voir) tout à droite. Départ et arrivée sont l'un sous l'autre, sans « → » dans le texte : elle se retrouvait en début de ligne.
 - Écran principal en deux parties : « Ma ligne » (gares, inversion, « Changer de ligne »), fixe comme un en-tête, puis « Prochains trains » (heure de vérification, rechargement, liste), qui défile.
-- Dans la carte, une seule rangée : noms des gares, « Changer de ligne », rond bleu tout à droite. « Ma ligne » s'aligne sur la carte, y compris sur grand écran.
+- « Changer de ligne » est à droite du titre « Ma ligne », en taille normale sur une seule ligne : dans la carte, il devenait trop petit sur iPhone. Le rond bleu est tout à droite de la carte. « Ma ligne » s'aligne sur la carte, y compris sur grand écran.
 - La flèche bleue est dans un rond ; « Changer de ligne », « Annuler » et « Retour » sont des pastilles (`.pastille`).
 - La ligne par défaut peut être supprimée comme les autres ; la dernière ligne restante ne peut pas l'être.
 - Couleurs au survol sur tous les boutons et champs, dans `@media (hover:hover)` seulement.
