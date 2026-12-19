@@ -17,14 +17,15 @@
   --g:max(12px,env(safe-area-inset-left));--d:max(12px,env(safe-area-inset-right))}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
-/* La page ne défile jamais : en-tête et barre du bas encadrent la seule zone défilante. */
+/* La page ne défile jamais : « Ma ligne » et la barre du bas encadrent la seule zone défilante, « Prochains trains ». */
 body{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;display:flex;flex-direction:column;color:var(--fg);font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
 header,#bas{flex:none;background:var(--bg);touch-action:none;z-index:1}
-header{padding:calc(4px + env(safe-area-inset-top)) var(--d) 12px var(--g)}
+header{padding:calc(4px + env(safe-area-inset-top)) var(--d) 12px var(--g);border-bottom:1px solid var(--line)}
 #bas{padding:8px var(--d) max(10px,env(safe-area-inset-bottom)) var(--g);border-top:1px solid var(--line)}
 header>*,#bas>*,#contenu{max-width:596px;margin-left:auto;margin-right:auto}
 #titre{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:4px}
-h1{font-size:1.1rem;margin:0}
+h2{font-size:1.1rem;margin:0}
+header h2{margin:0 auto;padding:8px 0}
 /* « Vérifié à … ↻ » : discret, mais 44 px de haut et utilisable à la souris, au clavier et avec VoiceOver */
 #recharger{display:flex;align-items:center;gap:7px;min-height:44px;margin-right:-8px;padding:0 8px;border:0;background:none;color:var(--mut);font-size:.85rem;white-space:nowrap}
 #recharger svg{color:#9dbbff}
@@ -32,9 +33,10 @@ h1{font-size:1.1rem;margin:0}
 .reessayer{min-height:44px;padding:6px 18px;font-weight:600}
 .reessayer:disabled{opacity:.6}
 button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* Trajet : départ au-dessus, arrivée en dessous ; toucher la carte inverse le sens */
-#trajet{display:grid;grid-template-columns:12px 1fr 44px;gap:0 12px;align-items:center;width:100%;padding:10px 12px 10px 16px;border-radius:14px;text-align:left}
-#trajet:active{background:#232731}
+/* Carte, sur une seule rangée : les gares, « Changer de ligne », puis le rond. Les gares et le rond inversent le sens */
+#carte{display:grid;grid-template-columns:1fr auto 44px;gap:8px;align-items:center;padding-right:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#trajet{display:grid;grid-template-columns:12px 1fr;gap:0 10px;align-items:center;width:100%;padding:10px 0 10px 14px;border:0;background:none;text-align:left}
+#trajet:active{color:#9dbbff}
 #points{align-self:stretch;margin:9px 0;position:relative}
 #points::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;border-left:2px dotted var(--mut)}
 #points i{position:absolute;left:0;width:12px;height:12px;border:2px solid #6f9bff;border-radius:50%;background:var(--card)}
@@ -42,9 +44,47 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 #points i:last-child{bottom:0;background:#6f9bff}
 #gares{min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 #gares span{display:block;padding:3px 0}
-#inverse{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--acc);color:#fff;transition:transform .25s}
+#inverse{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--acc);color:#fff;transition:transform .25s,background-color .15s}
 #inverse.tourne{transform:rotate(180deg)}
-#etat{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ko);font-size:.85rem;margin-top:8px}
+/* Pastilles : 34 px de haut à l'œil, 44 px au toucher grâce à ::after */
+.pastille{position:relative;min-height:34px;padding:0 14px;border:1px solid #6f9bff;border-radius:99px;background:none;color:#9dbbff;font-size:.9rem;font-weight:600}
+.pastille::after{content:"";position:absolute;inset:-6px}
+.pastille:active{background:#1d2538}
+#changer{min-height:44px;padding:0 10px;font-size:.8rem;line-height:1.25}
+#changer span{display:block}
+@media (min-width:480px){#changer{min-height:34px;padding:0 14px;font-size:.9rem}#changer span{display:inline}}
+#changer:disabled{visibility:hidden}
+/* Pages « Changer de ligne » et choix d'une gare ; --haut suit la place laissée par le clavier du téléphone */
+.page{width:100%;max-width:620px;height:var(--haut,100dvh);max-height:none;margin:0 auto;padding:calc(4px + env(safe-area-inset-top)) var(--d) 0 var(--g);border:0;background:var(--bg);color:var(--fg);overflow:hidden}
+.page[open]{display:flex;flex-direction:column}
+.page::backdrop{background:#000a}
+.haut{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:4px}
+.corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.corps h3{margin:12px 0 4px;color:var(--mut);font-size:.8rem;font-weight:600}
+.corps ul{margin:0;padding:0;list-style:none}
+.corps li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.corps li button{flex:1;min-width:0;padding:6px 4px;border:0;border-radius:0;background:none;text-align:left;overflow-wrap:anywhere}
+.corps li button:active{background:#232731}
+.corps p{color:var(--mut)}
+.champ{display:block;width:100%;margin-bottom:8px;padding:8px 14px;text-align:left}
+.champ small{display:block;color:var(--mut);font-size:.8rem}
+.champ span{font-weight:600;overflow-wrap:anywhere}
+.champ.vide span{color:#9dbbff;font-weight:400}
+.champ:disabled{opacity:.5}
+#enregistrer{width:100%;margin:4px 0 12px;border-color:var(--acc);background:var(--acc);color:#fff;font-weight:600}
+#enregistrer:disabled{border-color:var(--line);background:var(--card);color:var(--mut)}
+/* Une ligne enregistrée : supprimer, départ au-dessus de l'arrivée, inverser, voir */
+#mes-lignes li{padding:6px 0}
+#mes-lignes .nom{flex:1;min-width:0;padding:4px;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
+#mes-lignes .nom span{display:block;padding-left:12px;text-indent:-12px} /* la suite d'un nom long est en retrait */
+#mes-lignes [aria-current]{color:#9dbbff;font-weight:600}
+#mes-lignes button{flex:none;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+#mes-lignes .voir{position:relative;width:36px;min-height:36px;margin:4px;border:1px solid #6f9bff;border-radius:50%;color:#9dbbff}
+#mes-lignes .voir::after{content:"";position:absolute;inset:-5px}
+#mes-lignes button:disabled{opacity:.3}
+#recherche{flex:none;width:100%;min-height:48px;margin-bottom:8px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+/* Reste visible en haut de la liste quand elle défile */
+#etat{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ko);font-size:.85rem;position:sticky;top:-2px;z-index:1;padding:4px 0 8px;background:var(--bg)}
 #accueil .reessayer{display:block;margin:20px auto 0}
 #zone{position:relative;flex:1;min-height:0}
 #defile{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:2px var(--d) 12px var(--g)}
@@ -87,23 +127,43 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 .arrets .bout{font-weight:600}
 .arrets small{margin-left:auto;color:var(--mut);white-space:nowrap}
 #bas p{margin-top:0;margin-bottom:0;color:var(--mut);font-size:.7rem;line-height:1.35;text-align:center}
+/* Survol : à la souris seulement, sinon la couleur reste après un appui sur un écran tactile */
+@media (hover:hover){
+button,input,.t,.nom{transition:background-color .15s,border-color .15s,color .15s}
+#carte:has(#trajet:enabled:hover,#inverse:enabled:hover){background:#232731;border-color:#6f9bff}
+.champ:enabled:hover,.reessayer:enabled:hover,.t[role=button]:hover{background:#232731;border-color:#6f9bff}
+.prochain[role=button]:hover{background:#243050}
+#trajet:enabled:hover~#inverse,#inverse:enabled:hover,#enregistrer:enabled:hover{background:#4674e6}
+#enregistrer:enabled:hover{border-color:#4674e6}
+#recherche:hover{border-color:#6f9bff}
+#recharger:enabled:hover{color:var(--fg)}
+.pastille:enabled:hover,#mes-lignes .voir:hover{background:#6f9bff;border-color:#6f9bff;color:var(--bg)}
+#resultats li button:hover{background:#232731;color:#9dbbff}
+#mes-lignes .nom:hover{background:#232731;border-radius:8px;color:#9dbbff}
+#mes-lignes .inverser:hover{background:#232731;border-radius:50%;color:var(--fg)}
+#mes-lignes .suppr:enabled:hover{background:#3a2024;border-radius:50%;color:var(--ko)}
+}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-<div id="titre"><h1>Prochains trains</h1><button id="recharger" type="button" hidden><span id="verifie"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div>
+<h2>Ma ligne</h2>
+<div id="carte">
 <button id="trajet" type="button" disabled>
 <span id="points" aria-hidden="true"><i></i><i></i></span>
 <span id="gares"><span>…</span><span>…</span></span>
-<span id="inverse" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></span>
 </button>
-<div id="etat" hidden><span id="message" role="status"></span><button class="reessayer" type="button">Réessayer</button></div>
+<button id="changer" class="pastille" type="button" disabled><span>Changer</span> <span>de ligne</span></button>
+<button id="inverse" type="button" tabindex="-1" aria-hidden="true" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button>
+</div>
 </header>
 <div id="zone">
 <div id="tirage" aria-hidden="true"><i>↓</i><span></span></div>
 <main id="defile">
 <div id="contenu">
+<div id="titre"><h2>Prochains trains</h2><button id="recharger" type="button" hidden><span id="verifie"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button></div>
+<div id="etat" hidden><span id="message" role="status"></span><button class="reessayer" type="button">Réessayer</button></div>
 <div id="accueil" role="alert"><img src="assets/chargement.gif" width="240" height="132" alt=""><p>Chargement des données en cours…</p></div>
 <div id="liste"></div>
 </div>
@@ -112,14 +172,29 @@ button{min-height:48px;padding:6px 8px;touch-action:manipulation;border:1px soli
 <footer id="bas">
 <p>Données SNCF (ODbL), via Train Nomade<br>Actualisation chaque minute. Vérifiez l'affichage en gare.</p>
 </footer>
+<dialog id="ligne" class="page" aria-labelledby="ligne-titre">
+<div class="haut"><h2 id="ligne-titre">Changer de ligne</h2><button class="fermer pastille" type="button">Annuler</button></div>
+<div class="corps">
+<button id="champ-depart" class="champ" type="button"><small>Départ</small><span></span></button>
+<button id="champ-arrivee" class="champ" type="button"><small>Arrivée</small><span></span></button>
+<button id="enregistrer" type="button">Enregistrer la ligne</button>
+<h3>Mes lignes</h3>
+<ul id="mes-lignes"></ul>
+</div>
+</dialog>
+<dialog id="choix" class="page" aria-labelledby="choix-titre">
+<div class="haut"><h2 id="choix-titre"></h2><button class="fermer pastille" type="button">Retour</button></div>
+<input id="recherche" type="search" placeholder="Rechercher une gare" aria-label="Rechercher une gare" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" autofocus>
+<div id="resultats" class="corps"></div>
+</dialog>
 <script>
 const API = "https://api.trainnomade.fr/";
 const PERIODE = 60000;        // actualisation automatique, page visible seulement
 const GIF_MINI = 1500;        // durée minimale du GIF de chargement, pour éviter un flash
 const PERIODE_JOUR = 115000;  // sncf.json (200 ko) ne change au mieux que toutes les 2 minutes
 
-let config = null;            // {depart, arrivee: {nom, uics}, bascule (minutes)}
-let sens = "aller", sensManuel = false;
+let config = null;            // {depart, arrivee: {nom, uics}, defaut: {depart, arrivee}}
+let sens = "aller";           // "aller" : sens enregistré, "retour" : sens inverse
 let gare = null;              // gare/{uic}.json : les 3 prochaines heures, léger, relu chaque minute
 let journee = null;           // sncf.json : tous les trains suivis et tous leurs arrêts, lu seulement si besoin
 let noms = null;              // gares.json : code UIC -> nom
@@ -155,48 +230,64 @@ async function lire(url, cache = "no-cache") { // no-cache : requête conditionn
   catch (e) { throw new Error(e.name === "TimeoutError" ? "délai dépassé" : "réponse illisible"); }
 }
 
+// Stockage du navigateur : facultatif, la page marche aussi s'il est bloqué ou vidé
+const memoire = {
+  lire(cle) { try { return JSON.parse(localStorage.getItem("trains." + cle)); } catch { return null; } },
+  ecrire(cle, v) {
+    try { v == null ? localStorage.removeItem("trains." + cle) : localStorage.setItem("trains." + cle, JSON.stringify(v)); } catch {}
+  }
+};
+const gareValide = g => Boolean(g?.nom) && Array.isArray(g.uics) && g.uics.length > 0 && g.uics.length <= 4 && g.uics.every(u => /^\d{8}$/.test(u));
+const memeGare = (a, b) => a.uics.some(u => b.uics.includes(u));
+const ligneValide = l => gareValide(l?.depart) && gareValide(l?.arrivee);
+const memeSens = (a, b) => memeGare(a.depart, b.depart) && memeGare(a.arrivee, b.arrivee);
+const memeLigne = (a, b) => memeSens(a, b) // quel que soit le sens
+  || (memeGare(a.depart, b.arrivee) && memeGare(a.arrivee, b.depart));
+
 async function chargerConfig() {
   if (location.protocol === "file:")
     throw new Error("page ouverte comme un simple fichier, le navigateur interdit alors de lire config.json. Pour l'essayer sur cet ordinateur, lancez « ./lancer.sh » dans le dossier du site");
   const c = await lire("config.json");
   const lireGare = cle => {
-    const g = c[cle], uics = [g?.uic ?? []].flat().map(String);
-    if (!g?.nom || !uics.length || !uics.every(u => /^\d{8}$/.test(u)))
-      throw new Error(`« ${cle} » doit avoir un nom et un code UIC à 8 chiffres`);
-    return {nom: String(g.nom), uics};
+    const g = {nom: String(c[cle]?.nom ?? ""), uics: [c[cle]?.uic ?? []].flat().map(String)};
+    if (!gareValide(g)) throw new Error(`« ${cle} » doit avoir un nom et de 1 à 4 codes UIC à 8 chiffres`);
+    return g;
   };
-  const depart = lireGare("depart"), arrivee = lireGare("arrivee");
-  if (depart.uics.length + arrivee.uics.length > 4) throw new Error("4 codes UIC au maximum");
-  const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(String(c.heure_bascule ?? "12:00"));
-  if (!m || m[1] > 24 || (m[2] || 0) > 59) throw new Error("« heure_bascule » doit être au format \"12:00\"");
-  config = {depart, arrivee, bascule: m[1] * 60 + Number(m[2] || 0)};
-
-  document.title = `Trains ${depart.nom} ⇄ ${arrivee.nom}`;
-  sensParDefaut();
-}
-
-function sensParDefaut() {
-  if (config && !sensManuel) sens = paris().s < config.bascule * 60 ? "aller" : "retour";
+  const defaut = {depart: lireGare("depart"), arrivee: lireGare("arrivee")};
+  // Ancien format : la ligne par défaut n'était pas enregistrée avec les autres
+  const anciennes = [memoire.lire("lignes") ?? []].flat().filter(ligneValide);
+  if (anciennes.length) memoire.ecrire("mes-lignes", anciennes.some(x => memeLigne(x, defaut)) ? anciennes : [defaut, ...anciennes]);
+  memoire.ecrire("lignes", null);
+  const l = memoire.lire("ligne"); // ligne choisie sur cet appareil, sinon celle de config.json
+  const {depart, arrivee} = ligneValide(l) ? l : defaut;
+  config = {depart, arrivee, defaut};
 }
 
 async function chargerGare() {
-  const j = await lire(`${API}gare/${[...config.depart.uics, ...config.arrivee.uics].join(",")}.json`);
-  if (!Array.isArray(j.passages) || !j.jour) throw new Error("format inattendu");
-  // Chaque heure est ramenée à moins de 12 h du relevé : sans ambiguïté autour de minuit.
-  const ref = j.maintenant_s ?? maintenant(j.jour);
-  const caler = t => t == null ? null : ref + (((t - ref) % 86400) + 129600) % 86400 - 43200;
-  gare = {...j, recu: paris().s, passages: j.passages.map(p => ({...p, s: String(p.s), a: caler(p.a), d: caler(p.d)}))};
+  const {depart: {uics: a}, arrivee: {uics: b}} = config;
+  const lots = a.length + b.length > 4 ? [a, b] : [[...a, ...b]]; // l'API accepte 4 codes par requête
+  const reponses = await Promise.all(lots.map(async uics => {
+    const j = await lire(`${API}gare/${uics.join(",")}.json`);
+    if (!Array.isArray(j.passages) || !j.jour) throw new Error("format inattendu");
+    // Chaque heure est ramenée à moins de 12 h du relevé : sans ambiguïté autour de minuit.
+    const ref = j.maintenant_s ?? maintenant(j.jour);
+    const caler = t => t == null ? null : ref + (((t - ref) % 86400) + 129600) % 86400 - 43200;
+    return {...j, passages: j.passages.map(p => ({...p, s: String(p.s), a: caler(p.a), d: caler(p.d)}))};
+  }));
+  return {...reponses[0], recu: paris().s, passages: reponses.flatMap(j => j.passages),
+    noms: Object.assign({}, ...reponses.map(j => j.noms))};
 }
+
+const chargerNoms = async () => noms ||= await lire("assets/gares.json", "default");
 
 async function chargerJournee() {
   if (journee && Date.now() - journee.recu < PERIODE_JOUR) return;
   try {
-    const [j, n] = await Promise.all([
+    const [j] = await Promise.all([
       lire(API + "sncf.json"),
-      noms || lire("assets/gares.json", "default").catch(() => null) // sans la table, on affiche les codes
+      chargerNoms().catch(() => null) // sans la table, on affiche les codes
     ]);
     if (!j.trains || !j.jour) throw new Error("format inattendu");
-    noms = n;
     journee = {...j, recu: Date.now()};
     erreurJournee = "";
   } catch (e) { erreurJournee = e.message; }
@@ -291,7 +382,9 @@ function afficher() {
     const [a, b] = sens === "aller" ? [config.depart.nom, config.arrivee.nom] : [config.arrivee.nom, config.depart.nom];
     $("gares").innerHTML = `<span>${txt(a)}</span><span>${txt(b)}</span>`;
     $("trajet").setAttribute("aria-label", `Trajet de ${a} à ${b}. Inverser le sens`);
-    $("trajet").disabled = false;
+    $("trajet").disabled = $("inverse").disabled = false;
+    $("changer").disabled = false;
+    document.title = `Trains ${config.depart.nom} ⇄ ${config.arrivee.nom}`;
     $("inverse").classList.toggle("tourne", sens === "retour");
   }
   $("recharger").disabled = enCours;
@@ -299,6 +392,7 @@ function afficher() {
 
   // Premier chargement : GIF, puis horaires ou message d'erreur
   $("accueil").hidden = !accueil;
+  $("liste").hidden = accueil; // horaires de l'ancienne ligne après un changement
   if (accueil) {
     const vue = enCours ? GIF : `${txt(erreur)}<button class="reessayer" type="button">Réessayer</button>`;
     if (vue !== vueAccueil) $("accueil").innerHTML = vueAccueil = vue;
@@ -336,8 +430,13 @@ async function completer() {
   }
 }
 
-let chargement = null;
-const charger = () => chargement ??= (async () => {
+let chargement = null, essai = 0;
+function charger() {
+  if (chargement) return chargement;
+  const n = ++essai;
+  return chargement = executer(() => n !== essai).finally(() => { if (n === essai) chargement = null; });
+}
+async function executer(depasse) { // depasse() : la ligne a changé entre-temps, ce résultat ne sert plus
   enCours = true;
   derniere = Date.now();
   afficher();
@@ -347,15 +446,22 @@ const charger = () => chargement ??= (async () => {
   try {
     if (!config) await chargerConfig();
     etape = "Impossible de charger les horaires";
-    await chargerGare();
+    const g = await chargerGare();
+    if (depasse()) return;
+    gare = g;
     erreur = "";
-  } catch (e) { erreur = `${etape} : ${e.message}.`; }
+  } catch (e) {
+    if (depasse()) return;
+    erreur = `${etape} : ${e.message}.`;
+  }
   const complement = gare && completer(); // en parallèle du GIF
   await gif;
+  if (depasse()) return;
   if (gare) { accueil = false; afficher(); await complement; }
+  if (depasse()) return;
   enCours = false;
   afficher();
-})().finally(() => { chargement = null; });
+}
 
 function siNecessaire() {
   if (document.visibilityState === "visible" && Date.now() - derniere >= PERIODE) charger();
@@ -363,7 +469,6 @@ function siNecessaire() {
 setInterval(siNecessaire, 1000);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  sensParDefaut(); // au retour sur la page, sauf si un sens a été choisi à la main
   afficher();
   siNecessaire();
 });
@@ -374,9 +479,8 @@ $("recharger").onclick = charger;
 $("recharger").addEventListener("animationiteration", () => { if (!enCours) $("recharger").classList.remove("tourne"); });
 $("etat").onclick = $("accueil").onclick = e => { if (e.target.closest(".reessayer")) charger(); };
 
-$("trajet").onclick = () => {
+$("trajet").onclick = $("inverse").onclick = () => {
   sens = sens === "aller" ? "retour" : "aller";
-  sensManuel = true;
   $("defile").scrollTop = 0;
   afficher();
   if (gare) completer();
@@ -391,6 +495,205 @@ function basculer(e) {
 }
 $("liste").onclick = basculer;
 $("liste").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); basculer(e); } };
+
+/* ---------- Page « Changer de ligne » ---------- */
+let brouillon = {};           // {depart, arrivee} en cours de saisie : rien ne change avant l'enregistrement
+
+function mesLignes() { // jamais vide : sans donnée enregistrée, c'est la ligne par défaut
+  const {depart, arrivee, defaut} = config;
+  const gardees = [memoire.lire("mes-lignes") ?? []].flat().filter(ligneValide);
+  return [...(gardees.length ? gardees : [defaut]), {depart, arrivee}]
+    .filter((l, i, t) => t.findIndex(x => memeLigne(x, l)) === i);
+}
+const garder = liste => memoire.ecrire("mes-lignes", liste.length === 1 && memeSens(liste[0], config.defaut) ? null : liste);
+
+const icone = trace => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trace}"/></svg>`;
+const ICONES = {
+  voir: icone("M4 12h16M14 6l6 6-6 6"),
+  suppr: icone("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"),
+  inverser: icone("M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4")
+};
+
+function afficherLigne() {
+  for (const [cle, invite] of [["depart", "Choisir la gare de départ"], ["arrivee", "Choisir la gare d'arrivée"]]) {
+    const champ = $("champ-" + cle);
+    champ.lastElementChild.textContent = brouillon[cle]?.nom ?? invite;
+    champ.classList.toggle("vide", !brouillon[cle]);
+  }
+  $("champ-arrivee").disabled = !brouillon.depart;
+  $("enregistrer").disabled = !ligneValide(brouillon);
+  $("mes-lignes").innerHTML = mesLignes().map((l, i, t) => {
+    const bouton = (action, verbe, inactif) => `<button class="${action}" type="button" aria-label="${verbe} ${txt(`${l.depart.nom} → ${l.arrivee.nom}`)}"${inactif ? " disabled" : ""}>${ICONES[action]}</button>`;
+    return `<li data-i="${i}">${bouton("suppr", "Supprimer", t.length === 1)}<div class="nom"${memeLigne(l, config) ? ' aria-current="true"' : ""}><span>${txt(l.depart.nom)}</span><span>${txt(l.arrivee.nom)}</span></div>`
+      + bouton("inverser", "Inverser le sens") + bouton("voir", "Voir les trajets") + "</li>";
+  }).join("");
+}
+
+function activerLigne({depart, arrivee}) { // s'affiche dans son sens enregistré
+  const meme = memeLigne({depart, arrivee}, config);
+  config = {...config, depart, arrivee};
+  memoire.ecrire("ligne", memeSens(config, config.defaut) ? null : {depart, arrivee});
+  sens = "aller";
+  $("defile").scrollTop = 0;
+  if (meme && gare) { afficher(); completer(); return; } // mêmes gares : rien à recharger
+  gare = ouvert = chargement = null; // un chargement en cours pour l'ancienne ligne est abandonné
+  erreur = "";
+  accueil = true;
+  charger();
+}
+
+$("changer").onclick = () => {
+  brouillon = {};
+  afficherLigne();
+  $("ligne").showModal();
+  $("ligne").querySelector(".corps").scrollTop = 0;
+};
+$("champ-depart").onclick = () => ouvrirChoix("depart");
+$("champ-arrivee").onclick = () => ouvrirChoix("arrivee");
+$("enregistrer").onclick = () => {
+  const ligne = {...brouillon}, liste = mesLignes(), i = liste.findIndex(l => memeLigne(l, ligne));
+  if (i < 0) liste.push(ligne); else liste[i] = ligne; // déjà enregistrée : on retient le nouveau sens
+  garder(liste);
+  $("ligne").close();
+  activerLigne(ligne);
+};
+$("mes-lignes").onclick = e => {
+  const cible = e.target.closest("button, .nom");
+  if (!cible || cible.disabled) return;
+  const i = Number(cible.closest("li").dataset.i), liste = mesLignes(), ligne = liste[i], courante = memeLigne(ligne, config);
+  if (cible.matches(".voir, .nom")) {
+    $("ligne").close();
+    return activerLigne(ligne);
+  }
+  const inverser = cible.matches(".inverser");
+  if (inverser) liste[i] = {depart: ligne.arrivee, arrivee: ligne.depart}; // nouveau sens enregistré
+  else liste.splice(i, 1);
+  garder(liste);
+  if (courante) activerLigne(liste[inverser ? i : 0]); // supprimée : on passe à la première qui reste
+  afficherLigne();
+  if (inverser) $("mes-lignes").children[i].querySelector(".inverser").focus();
+  else $("ligne").querySelector(".fermer").focus();
+};
+for (const page of document.querySelectorAll(".page")) {
+  page.querySelector(".fermer").onclick = () => page.close();
+  page.onclick = e => { // à côté de la page, sur grand écran
+    const r = page.getBoundingClientRect();
+    if (e.target === page && (e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom)) page.close();
+  };
+}
+
+/* ---------- Choix d'une gare ---------- */
+let gares = null;             // [{nom, uics, mots}] par ordre alphabétique
+let lignes = null;            // lignes.json : dessertes, en rangs dans sa liste de gares ; facultatif
+let possibles = [];           // gares cherchées d'abord : desservies, et reliées au départ si on choisit l'arrivée
+let propositions = [];        // gares proposées, dans l'ordre des boutons
+let affichees = 0;            // nombre de gares déjà affichées : la suite vient en défilant
+const LETTRES_MINI = 3;       // la liste ne se déroule qu'à partir de 3 lettres
+let cote = "depart";          // gare en cours de choix : "depart" ou "arrivee"
+
+const enMots = t => t.toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+
+async function chargerGares() {
+  if (gares) return;
+  const [table, l] = await Promise.all([chargerNoms(), lire("assets/lignes.json", "default").catch(() => null)]);
+  lignes = l;
+  const parNom = new Map(); // une gare à plusieurs codes n'apparaît qu'une fois
+  for (const [uic, nom] of Object.entries(table)) parNom.set(nom, [...(parNom.get(nom) || []), uic]);
+  const defauts = Object.values(config.defaut); // gardent le nom et les codes de config.json
+  const ordre = new Intl.Collator("fr");
+  gares = [...defauts, ...[...parNom].map(([nom, uics]) => ({nom, uics})).filter(g => !defauts.some(d => memeGare(d, g)))]
+    .map(g => ({...g, mots: enMots(g.nom)}))
+    .sort((a, b) => ordre.compare(a.nom, b.nom));
+}
+
+// Codes des gares desservies par un train direct qui passe par « g » (par n'importe quel train si g est absent)
+function desservies(g) {
+  const codes = new Set();
+  const ajouter = d => { if (!g || d.some(u => g.uics.includes(u))) d.forEach(u => codes.add(u)); };
+  for (const d of lignes.lignes) ajouter(d.map(i => lignes.gares[i]));
+  for (const t of Object.values(journee?.trains || {})) ajouter(t.ar.map(a => String(a.s))); // complète le fichier
+  return codes;
+}
+const relieesPar = (codes, liste) => liste.filter(g => g.uics.some(u => codes.has(u)));
+
+// Chaque mot tapé doit commencer un mot du nom ; « st » et « ste » valent « saint » et « sainte »
+function chercher(texte, liste) {
+  const tapes = enMots(texte), debut = tapes.join(" ");
+  const trouve = (tape, mot) => mot.startsWith(tape) || (tape === "st" && mot === "saint") || (tape === "ste" && mot === "sainte");
+  const rang = g => g.mots.join(" ").startsWith(debut) ? 0 : 1; // d'abord les noms qui commencent ainsi
+  return liste.filter(g => tapes.every(t => g.mots.some(m => trouve(t, m)))).sort((a, b) => rang(a) - rang(b));
+}
+
+const lignesGares = (de, a) => propositions.slice(de, a).map((g, k) => `<li><button type="button" data-i="${de + k}">${txt(g.nom)}</button></li>`).join("");
+
+function proposer() {
+  const texte = $("recherche").value, tape = enMots(texte).join("");
+  const depart = cote === "arrivee" && lignes ? brouillon.depart : null;
+  let titre = depart ? `Trains directs avec ${depart.nom}` : "", vide = "Aucune gare ne correspond.";
+  if (tape.length < LETTRES_MINI) { // trop court : seulement une gare qui porte exactement ce nom, comme Eu
+    propositions = possibles.filter(g => g.mots.join("") === tape);
+    vide = `Tapez au moins ${LETTRES_MINI} lettres du nom de la gare.`;
+  } else {
+    propositions = chercher(texte, possibles);
+    if (!propositions.length) { // lignes.json peut être incomplet : on propose quand même le reste
+      propositions = chercher(texte, gares).filter(g => !depart || !memeGare(g, depart));
+      titre = depart ? `Aucun train direct connu avec ${depart.nom}` : "Aucun train connu";
+    }
+  }
+  affichees = 0;
+  $("resultats").innerHTML = propositions.length ? `${titre ? `<h3>${txt(titre)}</h3>` : ""}<ul id="suite"></ul>` : `<p>${vide}</p>`;
+  $("resultats").scrollTop = 0;
+  afficherSuite();
+}
+
+function afficherSuite() { // par lots de 100 : tout afficher d'un coup figerait un téléphone
+  const r = $("resultats");
+  if (affichees >= propositions.length || r.scrollHeight - r.scrollTop - r.clientHeight > 1500) return;
+  $("suite").insertAdjacentHTML("beforeend", lignesGares(affichees, affichees += 100));
+}
+$("resultats").addEventListener("scroll", afficherSuite, {passive: true});
+
+async function ouvrirChoix(cle) {
+  cote = cle;
+  $("choix-titre").textContent = cle === "arrivee" ? "Gare d'arrivée" : "Gare de départ";
+  $("recherche").value = "";
+  $("resultats").innerHTML = gares ? "" : "<p>Chargement des gares…</p>";
+  ajusterChoix();
+  $("choix").showModal();
+  try {
+    await chargerGares();
+    const depart = cote === "arrivee" ? brouillon.depart : null;
+    possibles = (lignes ? relieesPar(desservies(depart), gares) : gares).filter(g => !depart || !memeGare(g, depart));
+    proposer();
+  } catch (e) { $("resultats").innerHTML = `<p class="ko">Liste des gares indisponible : ${txt(e.message)}. Revenez en arrière puis réessayez.</p>`; }
+}
+
+function choisir({nom, uics}) {
+  const {arrivee} = brouillon;
+  brouillon[cote] = {nom, uics};
+  // L'arrivée déjà choisie est vidée si elle ne va plus avec le nouveau départ
+  if (cote === "depart" && arrivee && (memeGare(arrivee, {uics}) || (lignes && !relieesPar(desservies({uics}), [arrivee]).length)))
+    brouillon.arrivee = null;
+  $("choix").close();
+  afficherLigne();
+}
+
+// Le clavier du téléphone recouvre la page sans la réduire : la liste s'arrête au-dessus
+function ajusterChoix() {
+  if (window.visualViewport) $("choix").style.setProperty("--haut", visualViewport.height + "px");
+}
+window.visualViewport?.addEventListener("resize", ajusterChoix);
+
+$("recherche").oninput = () => { if (gares) proposer(); };
+$("recherche").onkeydown = e => { // Entrée : première gare trouvée
+  if (e.key !== "Enter" || e.isComposing) return;
+  e.preventDefault();
+  if (propositions.length) choisir(propositions[0]);
+};
+$("resultats").onclick = e => {
+  const bouton = e.target.closest("button");
+  if (bouton) choisir(propositions[bouton.dataset.i]);
+};
 
 /* ---------- Tirer pour recharger ---------- */
 {
